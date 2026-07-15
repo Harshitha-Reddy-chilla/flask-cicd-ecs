@@ -1,0 +1,4 @@
+# Copy this file to terraform.tfvars and fill in your actual ECR repository URL
+# (from the ecr_repository_url output in Day 2).
+
+ecr_repository_url = "387450045710.dkr.ecr.us-east-1.amazonaws.com/flask-cicd-app"

@@ -1,0 +1,67 @@
+name: Build and Deploy to ECS
+
+# Runs automatically every time code is pushed to the main branch
+on:
+  push:
+    branches: [main]
+
+env:
+  AWS_REGION: us-east-1
+  ECR_REPOSITORY: flask-cicd-app
+  ECS_CLUSTER: flask-cicd-app-cluster
+  ECS_SERVICE: flask-cicd-app-service
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Get the latest code from the repo
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Step 2: Authenticate this workflow to AWS using the secrets
+      # you'll add in GitHub repo settings (never hardcoded here)
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      # Step 3: Log Docker in to ECR
+      - name: Log in to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      # Step 4: Build the image and push it to ECR, tagged with both
+      # "latest" and the specific git commit SHA (so you can always
+      # trace exactly which code is running in a given deployment)
+      - name: Build, tag, and push image to ECR
+        id: build-image
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
+          docker tag $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG $ECR_REGISTRY/$ECR_REPOSITORY:latest
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:latest
+
+      # Step 5: Tell ECS to redeploy the service so it picks up the
+      # new "latest" image. --force-new-deployment makes ECS spin up
+      # fresh tasks from the updated image, then retire the old ones.
+      - name: Deploy new image to ECS
+        run: |
+          aws ecs update-service \
+            --cluster $ECS_CLUSTER \
+            --service $ECS_SERVICE \
+            --force-new-deployment
+
+      # Step 6: Wait until ECS confirms the new tasks are healthy
+      # and the old ones have been fully retired
+      - name: Wait for deployment to stabilize
+        run: |
+          aws ecs wait services-stable \
+            --cluster $ECS_CLUSTER \
+            --services $ECS_SERVICE
