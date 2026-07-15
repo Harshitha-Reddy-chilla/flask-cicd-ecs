@@ -1,0 +1,51 @@
+<svg width="900" height="560" viewBox="0 0 900 560" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>CI/CD pipeline: GitHub Actions building and deploying a container to ECS Fargate</title>
+<style>
+  .th { font: 600 16px sans-serif; fill: #1a1a1a; }
+  .ts { font: 400 13px sans-serif; fill: #4a4a4a; }
+  .arr { stroke: #4a4a4a; stroke-width: 1.5; }
+</style>
+<defs>
+<marker id="arrow3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+  <path d="M2 1L8 5L2 9" fill="none" stroke="#4a4a4a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+</defs>
+
+<rect width="900" height="560" fill="#ffffff"/>
+
+<rect x="40" y="40" width="140" height="80" rx="12" fill="none" stroke="#9ca3af" stroke-width="1"/>
+<text class="th" x="110" y="75" text-anchor="middle">Developer</text>
+<text class="ts" x="110" y="95" text-anchor="middle">git push</text>
+
+<line x1="180" y1="80" x2="233" y2="80" class="arr" marker-end="url(#arrow3)"/>
+
+<rect x="235" y="40" width="160" height="80" rx="12" fill="none" stroke="#c4b5fd" stroke-width="1"/>
+<text class="th" x="315" y="75" text-anchor="middle">GitHub Actions</text>
+<text class="ts" x="315" y="95" text-anchor="middle">build &#183; push &#183; deploy</text>
+
+<line x1="315" y1="120" x2="315" y2="163" class="arr" marker-end="url(#arrow3)"/>
+
+<rect x="235" y="165" width="160" height="80" rx="12" fill="none" stroke="#fdba74" stroke-width="1"/>
+<text class="th" x="315" y="200" text-anchor="middle">Amazon ECR</text>
+<text class="ts" x="315" y="220" text-anchor="middle">Docker image registry</text>
+
+<line x1="315" y1="245" x2="315" y2="288" class="arr" marker-end="url(#arrow3)"/>
+<text class="ts" x="330" y="270" text-anchor="start">force-new-deployment</text>
+
+<rect x="235" y="290" width="160" height="80" rx="12" fill="none" stroke="#5eead4" stroke-width="1"/>
+<text class="th" x="315" y="325" text-anchor="middle">ECS Cluster</text>
+<text class="ts" x="315" y="345" text-anchor="middle">Fargate service</text>
+
+<line x1="395" y1="330" x2="533" y2="330" class="arr" marker-end="url(#arrow3)"/>
+
+<rect x="535" y="290" width="160" height="80" rx="12" fill="none" stroke="#93c5fd" stroke-width="1"/>
+<text class="th" x="615" y="325" text-anchor="middle">Application</text>
+<text class="ts" x="615" y="345" text-anchor="middle">Load Balancer</text>
+
+<line x1="615" y1="290" x2="615" y2="163" class="arr" marker-end="url(#arrow3)"/>
+
+<rect x="535" y="40" width="160" height="80" rx="12" fill="none" stroke="#fda4af" stroke-width="1"/>
+<text class="th" x="615" y="75" text-anchor="middle">End user</text>
+<text class="ts" x="615" y="95" text-anchor="middle">browser request</text>
+
+</svg>
